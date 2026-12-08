@@ -6,7 +6,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sky() {
   const canvas = $('sky');
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true }); } catch { return; }
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .1, 100);
   cam.position.z = 14;
   const chars = 'abcdefghijklmnopqrstuvwxyzAEMORTJ?!;,';
@@ -23,7 +23,7 @@ function sky() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('glyph', new THREE.BufferAttribute(glyph, 1));
-  const uni = { map: { value: new THREE.CanvasTexture(atlas) }, time: { value: 0 }, mouse: { value: new THREE.Vector2(9, 9) }, dpr: { value: Math.min(devicePixelRatio, 2) } };
+  const uni = { map: { value: new THREE.CanvasTexture(atlas) }, time: { value: 0 }, mouse: { value: new THREE.Vector2(9, 9) }, dpr: { value: Math.min(devicePixelRatio, 1.25) } };
   uni.map.value.flipY = false;
   const mat = new THREE.ShaderMaterial({
     uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -44,7 +44,7 @@ function sky() {
   let visible = true;
   new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
   renderer.setAnimationLoop(t => {
-    if (!visible) return;
+    if (!visible || window.busy) return;
     uni.time.value = still ? 0 : t / 1000;
     pts.rotation.x = .5 + scrollY / innerHeight * .9;
     renderer.render(scene, cam);
@@ -58,7 +58,7 @@ async function load() {
   try {
     ort = await import('./vendor/ort.wasm.min.mjs');
     ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
-    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.proxy=true;ort.env.wasm.numThreads=crossOriginIsolated?Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)):1;
     vocab = await (await fetch('model/vocab.json')).json();
     session = await ort.InferenceSession.create('model/gpt.onnx');
     $('go').disabled = false; $('go').textContent = 'Write'; $('status').textContent = 'Model ready. Nothing you type leaves this device.';
@@ -76,7 +76,7 @@ async function write() {
   if (running) { stop = true; return; }
   const raw = $('prompt').value, ids = [...raw].map(c => vocab.indexOf(c)).filter(i => i >= 0);
   if (!ids.length) ids.push(vocab.indexOf('\n'));
-  running = true; stop = false; $('go').textContent = 'Stop';
+  running = true; window.busy = true; stop = false; $('go').textContent = 'Stop';
   const out = $('out'); out.textContent = raw;
   const temp = +$('temp').value, n = +$('len').value, start = performance.now();
   let made = 0;
@@ -90,12 +90,12 @@ async function write() {
       p.map((v, i) => [v / sum, i]).sort((a, b) => b[0] - a[0]).slice(0, 8).forEach(([v, i], k) => { rows[k].firstChild.textContent = show(vocab[i]); rows[k].lastChild.style.transform = `scaleX(${v})`; });
       ids.push(next);
       const el = document.createElement('i'); el.textContent = vocab[next]; out.append(el);
-      out.parentElement.scrollTop = out.parentElement.scrollHeight;
+      if (made % 4 === 0) out.parentElement.scrollTop = out.parentElement.scrollHeight;
       $('status').textContent = `${((made + 1) / ((performance.now() - start) / 1000)).toFixed(1)} characters a second on your device.`;
       await new Promise(requestAnimationFrame);
     }
   } catch (e) { console.error(e); $('status').textContent = 'Writing stopped on an error. Press Write to try again.'; }
-  running = false; $('go').textContent = 'Write';
+  running = false; window.busy = false; $('go').textContent = 'Write';
 }
 $('go').onclick = write;
 $('temp').oninput = e => $('tv').value = e.target.value;

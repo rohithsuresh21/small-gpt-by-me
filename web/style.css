@@ -29,11 +29,11 @@ input[type=range]{accent-color:var(--gilt)}
 #status{font-size:.85rem;opacity:.75}
 .page{background:var(--vellum);color:var(--ink);min-height:30rem;max-height:36rem;overflow:auto;padding:3rem;box-shadow:14px 14px 0 #0d0b24;border-left:6px double var(--rubric)}
 pre{white-space:pre-wrap;font:1.3rem/1.55 Fell,serif}
-pre i{font-style:normal;animation:wet .9s ease-out}
+pre i{font-style:normal}
 @keyframes wet{from{color:var(--rubric);opacity:0}}
 .odds ol{list-style:none;margin-top:1rem}
 .odds li{display:grid;grid-template-columns:2.2rem 1fr;align-items:center;margin-bottom:.35rem;font-family:Fell,serif}
-.odds i{display:block;height:.7rem;background:var(--gilt);transform-origin:left;transition:transform .12s}
+.odds i{display:block;height:.7rem;background:var(--gilt);transform-origin:left;}
 .flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);counter-reset:s}
 .flow li{counter-increment:s;border-top:1px solid var(--gilt);padding:1.2rem 1.5rem 0 0}
 .flow b{display:block;font:2rem Fell,serif}.flow b::before{content:counter(s) ". ";color:var(--gilt)}
