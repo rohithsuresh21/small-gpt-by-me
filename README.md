@@ -53,7 +53,7 @@ python main.py
 ## 🔍 Good to know
 
 - It copies the shape of a play well and the sense of one poorly.
-- The web weights are compressed to 8-bit. The web demo code is on the `showcase-v2` branch.
+- The web weights are compressed to 8-bit. The web demo code is in `web/`.
 
 📚 The earlier, longer notes are in [docs/README_original.md](docs/README_original.md).
 
