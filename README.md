@@ -35,6 +35,19 @@ flowchart LR
   E --> A
 ```
 
+Attention is **causal**: each position can only look at itself and earlier characters. Without that mask the model would see the very letter it is being trained to predict. Attention compares every position with every earlier one, so its cost grows roughly with the square of the context length.
+
+## 🗂️ Project layout
+
+| File | What is in it |
+|---|---|
+| `main.py` | Tokenizer, transformer blocks and the API |
+| `train.py` | Training loop with train and validation loss |
+| `generate.py` | Text generation from `model.pt` |
+| `config.py` | Model and training settings |
+| `utils.py` | Data loading, batches and loss estimates |
+| `web/` | The in-browser demo |
+
 ## 📊 Numbers
 
 | Parameters | Context | Embedding | Held-out loss |
@@ -47,7 +60,10 @@ flowchart LR
 git clone https://github.com/rohithsuresh21/small-gpt-by-me.git
 cd small-gpt-by-me
 pip install -r requirements.txt
-python main.py
+
+python generate.py   # write 1,000 characters with the saved weights
+python main.py       # start the API on port 5000
+python train.py      # train again (a GPU is recommended; this overwrites model.pt)
 ```
 
 ## 🔍 Good to know
