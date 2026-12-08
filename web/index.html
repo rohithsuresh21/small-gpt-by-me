@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Small GPT: a Shakespeare model that runs in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <nav><span>Small GPT</span><a href="#play">Write with it</a><a href="#inside">How it works</a><a href="https://github.com/rohithsuresh21/small-gpt-by-me">Code</a></nav>
+  <div class="title">
+    <h1>It learned English one letter at a time.</h1>
+    <p>A transformer I wrote and trained from scratch on the plays of Shakespeare. It runs on your own machine, in this page.</p>
+    <a class="btn" href="#play">Write with it</a>
+  </div>
+</header>
+
+<main>
+<section id="play">
+  <h2>Give it a line to continue</h2>
+  <div class="desk">
+    <div class="controls">
+      <label for="prompt">Opening words</label>
+      <textarea id="prompt" rows="3">ROMEO:
+</textarea>
+      <div class="chips"><button data-p="ROMEO:&#10;">Romeo</button><button data-p="JULIET:&#10;">Juliet</button><button data-p="KING HENRY:&#10;">The king</button><button data-p="To be or not ">To be</button></div>
+      <label for="temp">Boldness <output id="tv">0.8</output></label>
+      <input id="temp" type="range" min="0.2" max="1.5" step="0.1" value="0.8">
+      <label for="len">Length <output id="lv">300</output> characters</label>
+      <input id="len" type="range" min="50" max="800" step="50" value="300">
+      <button class="btn" id="go" disabled>Loading model</button>
+      <p id="status" role="status">Downloading 12 MB of weights.</p>
+    </div>
+    <div class="page"><pre id="out" aria-live="off"></pre></div>
+    <div class="odds"><h3>Next letter odds</h3><ol id="bars"></ol></div>
+  </div>
+</section>
+
+<section id="inside">
+  <h2>What happens for every letter</h2>
+  <ol class="flow">
+    <li><b>Read</b><span>The last 256 characters become numbers, one of 65 symbols each.</span></li>
+    <li><b>Place</b><span>Each gets a 384-number vector for what it is and where it sits.</span></li>
+    <li><b>Attend</b><span>Six blocks of six attention heads decide which earlier letters matter.</span></li>
+    <li><b>Guess</b><span>The model scores all 65 symbols, one is drawn, and the loop repeats.</span></li>
+  </ol>
+  <dl class="facts">
+    <div><dt id="f-params">10.8M</dt><dd>trainable parameters</dd></div>
+    <div><dt id="f-loss">1.50</dt><dd>cross-entropy on text held out from training (nats per character)</dd></div>
+    <div><dt id="f-chars">1.1M</dt><dd>characters in the Tiny Shakespeare corpus, 90% used to train</dd></div>
+  </dl>
+  <p class="note">It copies the shape of a play well and the sense of one poorly. The weights here are compressed to 8-bit so they download quickly.</p>
+</section>
+</main>
+<footer>Built by Rohith M S, IIT Indore. <a href="https://github.com/rohithsuresh21">GitHub</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
