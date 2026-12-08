@@ -105,3 +105,7 @@ generate.py                  ← Seed → Predict next char → Repeat → Outpu
 
 ---
 
+
+## Live demo
+
+https://small-gpt-showcase.vercel.app
